@@ -18,7 +18,7 @@ node -v
 ### 方式 A：全局安装（推荐）
 
 ```bash
-npm install -g mcp-upload
+npm install -g @fuwang/mcp-upload
 mcp-upload
 ```
 
@@ -38,10 +38,10 @@ node src/index.js
 ### 方式 C：npx 免安装
 
 ```bash
-npx -y mcp-upload
+npx -y @fuwang/mcp-upload
 ```
 
-客户端里 `command` 填 `npx`，`args` 填 `["-y", "mcp-upload"]`。每次启动会检查更新，首次略慢。
+客户端里 `command` 填 `npx`，`args` 填 `["-y", "@fuwang/mcp-upload"]`。每次启动会检查更新，首次略慢。
 
 ## 三、客户端配置
 

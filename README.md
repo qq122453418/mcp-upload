@@ -27,7 +27,7 @@ node src/index.js
 推荐全局安装后直接用命令启动：
 
 ```bash
-npm install -g mcp-upload
+npm install -g @fuwang/mcp-upload
 mcp-upload
 ```
 
