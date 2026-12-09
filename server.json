@@ -1,0 +1,53 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.qq122453418/mcp-upload",
+  "description": "通用 MCP 上传工具：读取本地文件并上传到任意 HTTP 接口",
+  "repository": {
+    "url": "https://github.com/qq122453418/mcp-upload",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@fuwang/mcp-upload",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "UPLOAD_ALLOWED_DIRS",
+          "description": "允许读取的目录，多个用系统路径分隔符",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "UPLOAD_ALLOWED_HOSTS",
+          "description": "允许上传的主机，逗号分隔",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "UPLOAD_MAX_BYTES",
+          "description": "单文件大小上限，默认 52428800",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "UPLOAD_TIMEOUT_MS",
+          "description": "请求超时毫秒数，默认 60000",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "UPLOAD_HEADERS",
+          "description": "附加请求头 JSON，鉴权信息放这里",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
