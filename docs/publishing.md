@@ -6,13 +6,34 @@
 2. 版本号从 `0.1.0` 开始，遵循 semver。
 3. 本地 `npm pack --dry-run` 确认打包内容只含 `src`、`docs`、`README.md`。
 4. 在客户端里用全局安装方式实际调用一次 `upload_file`。
+5. 只在 `main` 分支发布：`git status` 干净、`git branch --show-current` 为 `main`，日常改动必须已经合入。
+6. 版本号一致：`package.json`、`server.json`（落地后）、README/CHANGELOG 中的版本必须相同。
 
 ## 发布 npm 包
 
+推荐用仓库脚本，它会卡住分支、工作区、tag、版本占用与打包内容，并强制走官方源（项目 `.npmrc` 指向镜像，直接用 `npm publish` 会失败）：
+
 ```bash
-npm login
-npm publish --access public
+npm run release -- --dry-run   # 只检查，不发布
+npm run release                # 输入版本号确认后发布，并打本地 tag
 ```
+
+脚本不会自动改版本号，发版前先手动更新 `package.json` 的 `version` 并提交。
+
+需要手动排查时，再用原始命令：
+
+```bash
+npm login --registry=https://registry.npmjs.org
+npm publish --registry=https://registry.npmjs.org --access public
+```
+
+发布后回读验证：
+
+```bash
+npm view mcp-upload version   # 应等于本次发布版本
+```
+
+再在干净环境 `npm install -g mcp-upload` 后实际调用一次 `upload_file`，确认线上包可用。
 
 发布后用户可直接：
 

@@ -15,7 +15,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "release": "node scripts/release.mjs"
   },
   "keywords": [
     "mcp",

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { assertLocalFile, assertUploadUrl, effectiveConfig } from './security.js';
 import { pickValue, sendFile } from './uploader.js';
 
-const server = new McpServer({ name: 'mcp-upload', version: '0.1.0' });
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
+const server = new McpServer({ name: 'mcp-upload', version });
 
 server.registerTool(
   'upload_file',
