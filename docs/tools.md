@@ -1,8 +1,44 @@
 # 工具与参数
 
-插件提供两个工具：`upload_file` 与 `upload_info`。
+插件提供三个工具：`check_upload`、`upload_file` 与 `upload_info`。
 
-## 一、upload_file
+## 一、check_upload（预检）
+
+上传前检查文件与目标地址是否符合白名单和各项限制，**不产生任何上传动作**，适合让 AI 先确认可行性再决定是否续。
+
+### 参数
+
+| 参数 | 必填 | 类型 | 说明 |
+|---|---|---|---|
+| `file_path` | 是 | string | 待上传的本地文件路径 |
+| `upload_url` | 是 | string | 目标上传地址 |
+
+### 返回
+
+```json
+{
+  "uploadable": false,
+  "needs_user_confirmation": true,
+  "confirmation_dialog_supported": true,
+  "file": null,
+  "target": null,
+  "issues": [
+    { "scope": "file", "overridable": true, "error": "路径不在允许目录内：..." }
+  ],
+  "next_step": "调用 upload_file，客户端会弹出确认框等待用户授权"
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `uploadable` | 是否可直接上传，无需用户额外授权 |
+| `needs_user_confirmation` | 问题是否都可通过用户授权放行 |
+| `confirmation_dialog_supported` | 当前客户端是否支持服务端发起确认框（elicitation） |
+| `issues[].scope` | `file` 表示本地文件，`target` 表示上传地址 |
+| `issues[].overridable` | 该项是否只是白名单限制，能否由用户授权放行 |
+| `issues[].error` | 具体原因 |
+
+## 二、upload_file
 
 读取本地文件并上传到指定 HTTP 接口，返回接口状态码、响应内容和可选的文件 URL。
 
@@ -20,6 +56,7 @@
 | `response_url_path` | 否 | string | 从 JSON 响应中提取文件 URL 的路径，例如 `data.url` |
 | `headers` | 否 | object | 额外请求头；鉴权头建议放环境变量 `UPLOAD_HEADERS`，避免写进对话 |
 | `timeout_ms` | 否 | number | 本次请求超时毫秒数，缺省取 `UPLOAD_TIMEOUT_MS` |
+| `allow_outside_whitelist` | 否 | boolean | 仅在用户明确同意后设为 `true`，跳过目录与主机白名单；文件不存在、非普通文件、超限等硬性校验仍会执行 |
 
 两种模式只决定**请求体怎么编码**，请求方法与 `Content-Type` 按服务端要求由调用方指定：
 
@@ -60,7 +97,7 @@
 
 HTTP 非 2xx 时 `ok` 为 `false`，工具以错误形式返回，内容同上，便于 AI 看到接口原始报错。
 
-配置或校验失败（路径越界、文件不存在、URL 非法、主机不在白名单、超时等）时，返回 `上传失败：<原因>` 的错误信息。
+配置或校验失败时返回 `上传未执行：<原因>`。其中路径越界、主机不在白名单属于**可授权项**，处理方式见文末「白名单外的授权流程」；文件不存在、非普通文件、超过大小上限、URL 非法等问题无法通过授权绕过。HTTP 阶段失败（如超时）仍返回 `上传失败：<原因>`。
 
 ### 示例一：multipart 表单上传
 
@@ -131,7 +168,7 @@ HTTP 非 2xx 时 `ok` 为 `false`，工具以错误形式返回，内容同上�
 
 环境变量里的请求头作为底，工具参数 `headers` 可覆盖同名项，用于个别请求的临时附加头。
 
-## 二、upload_info
+## 三、upload_info
 
 无参数。返回当前生效的配置摘要，便于排查「为什么这个路径 / 主机被拒」。
 
@@ -147,3 +184,12 @@ HTTP 非 2xx 时 `ok` 为 `false`，工具以错误形式返回，内容同上�
 
 - `allowed_hosts` 未配置时返回字符串「未限制（任意 http/https 主机）」。
 - 只返回请求头**名称**，不返回取值，避免密钥泄露。
+
+## 四、白名单外的授权流程
+
+默认行为是**不静默放行**，分两条路径：
+
+1. **客户端支持 elicitation**（`check_upload` 返回 `confirmation_dialog_supported: true`）：直接调用 `upload_file`，服务端会发起确认请求，客户端弹出确认框展示越界原因，用户勾选允许后仅本次放行，白名单配置不变。
+2. **客户端不支持**：`upload_file` 返回错误并提示先征得用户同意；AI 说明情况后，用户明确同意，AI 再以 `allow_outside_whitelist=true` 重试。
+
+用户拒绝时不会产生任何网络请求。`allow_outside_whitelist` 只跳过目录与主机白名单，其余硬性校验照常执行。

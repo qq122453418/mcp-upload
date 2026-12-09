@@ -86,7 +86,7 @@ Windows 上多目录用 `;` 分隔，macOS / Linux 用 `:`。
 }
 ```
 
-配置后重启客户端，在工具列表里应能看到 `upload_file` 与 `upload_info`。
+配置后重启客户端，在工具列表里应能看到 `check_upload`、`upload_file` 与 `upload_info`。
 
 ## 四、环境变量
 
@@ -106,7 +106,7 @@ Windows 上多目录用 `;` 分隔，macOS / Linux 用 `:`。
 
 ## 五、验证
 
-1. 启动客户端，确认工具列表里有 `upload_file`、`upload_info`。
+1. 启动客户端，确认工具列表里有 `check_upload`、`upload_file`、`upload_info`。
 2. 先调用 `upload_info`，应返回当前生效的配置，例如：
 
 ```json

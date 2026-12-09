@@ -54,8 +54,11 @@ mcp-upload
 
 | 工具 | 作用 |
 |---|---|
+| `check_upload` | 上传前预检文件与目标地址，不产生上传动作；返回是否可上传、原因、是否需要用户授权 |
 | `upload_file` | 读取本地文件并上传到指定接口，返回状态码、响应内容和可选的文件 URL |
 | `upload_info` | 查看当前生效的允许目录、主机白名单、大小与超时限制（不返回请求头取值） |
+
+超出白名单时不会静默放行：客户端支持弹窗确认（MCP elicitation）时由用户在确认框中决定是否放行本次上传；不支持时工具返回说明，AI 需先征得用户同意再以 `allow_outside_whitelist=true` 重试。
 
 参数与调用示例见 [docs/tools.md](docs/tools.md)。
 
@@ -74,7 +77,7 @@ mcp-upload
 ## 项目结构
 
 ```
-src/index.js      MCP server 入口，注册 upload_file / upload_info
+src/index.js      MCP server 入口，注册 check_upload / upload_file / upload_info
 src/security.js   配置读取、目录白名单、主机白名单、大小与超时校验
 src/uploader.js   multipart / raw 上传、方法与内容类型可指定、MIME 推断、响应取值
 docs/             安装、工具、安全、发布四篇文档
@@ -95,7 +98,7 @@ docs/             安装、工具、安全、发布四篇文档
 npx @modelcontextprotocol/inspector node src/index.js
 ```
 
-在 Inspector 里检查三件事：工具列表有 `upload_file` / `upload_info`；`upload_info` 返回的允许目录与白名单符合预期；用一个允许目录内的文件调 `upload_file`，再传一个目录外路径确认被拒。
+在 Inspector 里检查四件事：工具列表有 `check_upload` / `upload_file` / `upload_info`；`upload_info` 返回的允许目录与白名单符合预期；用一个允许目录内的文件调 `upload_file`；再传一个目录外路径，确认 `check_upload` 提示需要授权、直接调用 `upload_file` 会被拒绝或弹确认。
 
 ## 要求
 
