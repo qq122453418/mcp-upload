@@ -2,6 +2,7 @@
   "name": "mcp-upload",
   "version": "0.1.0",
   "description": "通用 MCP 上传工具：读取本地文件并上传到任意 HTTP 接口（multipart 或 PUT）",
+  "author": "122453418@qq.com",
   "type": "module",
   "bin": {
     "mcp-upload": "src/index.js"
@@ -24,6 +25,14 @@
     "model-context-protocol"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitee.com/coder_home/mcp-upload.git"
+  },
+  "homepage": "https://gitee.com/coder_home/mcp-upload#readme",
+  "bugs": {
+    "url": "https://gitee.com/coder_home/mcp-upload/issues"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.25.0"

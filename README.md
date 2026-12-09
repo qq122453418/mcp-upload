@@ -4,6 +4,9 @@
 
 只做一件事：**读本地文件 → 上传到指定 HTTP 接口 → 返回结果**。不依赖任何特定业务系统，可与任意支持 MCP 的客户端搭配。
 
+- 源码仓库：<https://gitee.com/coder_home/mcp-upload>
+- 问题反馈：<https://gitee.com/coder_home/mcp-upload/issues>
+
 ## 为什么需要它
 
 AI 客户端与服务端都读不到你本机的磁盘，也没法自己发 multipart 表单。典型链路是：
