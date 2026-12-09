@@ -68,12 +68,31 @@ mcp-upload
 
 建议至少配置 `UPLOAD_ALLOWED_DIRS` 与 `UPLOAD_ALLOWED_HOSTS`，把插件限制在你真正需要上传的目录和接口上。详见 [docs/security.md](docs/security.md)。
 
+## 项目结构
+
+```
+src/index.js      MCP server 入口，注册 upload_file / upload_info
+src/security.js   配置读取、目录白名单、主机白名单、大小与超时校验
+src/uploader.js   multipart / PUT 上传、MIME 推断、响应取值
+docs/             安装、工具、安全、发布四篇文档
+```
+
 ## 文档
 
 - [安装与配置](docs/installation.md)
 - [工具与参数](docs/tools.md)
 - [安全模型](docs/security.md)
 - [发布与登记](docs/publishing.md)
+
+## 本地验证
+
+不接客户端也能先自测：
+
+```bash
+npx @modelcontextprotocol/inspector node src/index.js
+```
+
+在 Inspector 里检查三件事：工具列表有 `upload_file` / `upload_info`；`upload_info` 返回的允许目录与白名单符合预期；用一个允许目录内的文件调 `upload_file`，再传一个目录外路径确认被拒。
 
 ## 要求
 
