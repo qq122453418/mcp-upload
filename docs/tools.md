@@ -12,19 +12,21 @@
 |---|---|---|---|
 | `file_path` | 是 | string | 本地文件路径，绝对路径或相对当前工作目录；必须位于允许目录内 |
 | `upload_url` | 是 | string | 上传接口地址，仅支持 http/https；配置了主机白名单时必须命中 |
-| `mode` | 否 | `multipart` \| `put` | `multipart` 表单上传（默认）；`put` 直接把文件内容写入预签名地址 |
+| `mode` | 否 | `multipart` \| `raw` | `multipart` 表单上传（默认）；`raw` 直接发送文件原始内容 |
+| `method` | 否 | string | HTTP 方法，如 `POST`、`PUT`、`PATCH`；默认 `multipart` 用 `POST`，`raw` 用 `PUT` |
+| `content_type` | 否 | string | `raw` 模式的 `Content-Type`，默认按扩展名推断；`multipart` 模式由运行时自动生成，此项被忽略 |
 | `field_name` | 否 | string | `multipart` 模式下的表单字段名，默认 `file` |
 | `form_fields` | 否 | object | 附带的表单字段，值为字符串 / 数字 / 布尔，例如 `{ "type": "avatar" }` |
 | `response_url_path` | 否 | string | 从 JSON 响应中提取文件 URL 的路径，例如 `data.url` |
 | `headers` | 否 | object | 额外请求头；鉴权头建议放环境变量 `UPLOAD_HEADERS`，避免写进对话 |
 | `timeout_ms` | 否 | number | 本次请求超时毫秒数，缺省取 `UPLOAD_TIMEOUT_MS` |
 
-两种模式的差别：
+两种模式只决定**请求体怎么编码**，请求方法与 `Content-Type` 按服务端要求由调用方指定：
 
-| 模式 | 请求 | 适用场景 |
-|---|---|---|
-| `multipart` | `POST`，`multipart/form-data`，文件在 `field_name` 字段，`form_fields` 一并提交 | 业务系统的普通上传接口（类似浏览器选文件提交表单） |
-| `put` | `PUT`，请求体为文件原始内容，`Content-Type` 按扩展名推断 | 对象存储 / CDN 预签名直传地址 |
+| 模式 | 请求体 | 默认方法 | 适用场景 |
+|---|---|---|---|
+| `multipart` | `multipart/form-data`，文件在 `field_name` 字段，`form_fields` 一并提交 | `POST` | 业务系统的普通上传接口（类似浏览器选文件提交表单） |
+| `raw` | 文件原始内容 | `PUT` | 预签名直传地址；也可配合 `method` 用于要求 `POST`/`PATCH` 二进制的接口 |
 
 文件类型（`Content-Type`）按扩展名推断，常见类型：jpg/jpeg、png、gif、webp、svg、pdf、txt、md、json、zip、doc/docx、xls/xlsx、mp4；未知扩展名用 `application/octet-stream`。
 
@@ -85,13 +87,29 @@ HTTP 非 2xx 时 `ok` 为 `false`，工具以错误形式返回，内容同上�
 {
   "file_path": "C:\\Users\\me\\Documents\\report.pdf",
   "upload_url": "https://bucket.example.com/report.pdf?X-Signature=...",
-  "mode": "put"
+  "mode": "raw"
 }
 ```
 
-`put` 模式一般不需要 `response_url_path`：直传地址的最终 URL 就是 `upload_url` 去掉查询参数后的部分，由调用方自行拼接。
+`raw` 模式一般不需要 `response_url_path`：直传地址的最终 URL 就是 `upload_url` 去掉查询参数后的部分，由调用方自行拼接。
 
-### 示例三：鉴权头放在环境变量
+### 示例三：自定义方法与 Content-Type
+
+接口要求 `POST` 原始二进制、`Content-Type: application/octet-stream`：
+
+```json
+{
+  "file_path": "C:\\Users\\me\\Documents\\report.pdf",
+  "upload_url": "https://api.example.com/v1/objects/report.pdf",
+  "mode": "raw",
+  "method": "POST",
+  "content_type": "application/octet-stream"
+}
+```
+
+`method` 也适用于 `multipart` 模式，例如接口要求 `PATCH` 提交表单时传 `"method": "PATCH"`。
+
+### 示例四：鉴权头放在环境变量
 
 客户端配置里写：
 

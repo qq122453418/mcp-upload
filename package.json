@@ -1,6 +1,6 @@
 {
   "name": "@fuwang/mcp-upload",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "io.github.qq122453418/mcp-upload",
   "description": "通用 MCP 上传工具：读取本地文件并上传到任意 HTTP 接口（multipart 或 PUT）",
   "author": "122453418@qq.com",

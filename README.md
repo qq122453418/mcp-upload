@@ -76,7 +76,7 @@ mcp-upload
 ```
 src/index.js      MCP server 入口，注册 upload_file / upload_info
 src/security.js   配置读取、目录白名单、主机白名单、大小与超时校验
-src/uploader.js   multipart / PUT 上传、MIME 推断、响应取值
+src/uploader.js   multipart / raw 上传、方法与内容类型可指定、MIME 推断、响应取值
 docs/             安装、工具、安全、发布四篇文档
 ```
 
@@ -100,7 +100,7 @@ npx @modelcontextprotocol/inspector node src/index.js
 ## 要求
 
 - Node.js >= 18（使用原生 `fetch` / `FormData` / `Blob`）
-- 上传目标接口支持 `multipart/form-data`，或提供 `PUT` 预签名地址
+- 上传目标接口支持 `multipart/form-data` 表单，或接收原始文件内容（请求方法与 `Content-Type` 可按服务端要求指定）
 
 ## 许可
 

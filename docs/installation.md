@@ -140,4 +140,4 @@ Windows 上多目录用 `;` 分隔，macOS / Linux 用 `:`。
 接口返回结构不是 JSON，或返回字段路径不同。用 `response_url_path` 指定取值路径（如 `data.url`），或先看工具返回的 `response` 原样内容。
 
 **超时**
-调大 `UPLOAD_TIMEOUT_MS`，或改用 `put` 模式直传预签名地址绕过业务接口。
+调大 `UPLOAD_TIMEOUT_MS`，或改用 `raw` 模式直传预签名地址绕过业务接口。

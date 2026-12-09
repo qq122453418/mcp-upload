@@ -25,10 +25,21 @@ export function guessMime(filePath) {
 }
 
 /**
- * 发送文件：multipart 走表单（默认），put 直接写文件内容（用于预签名地址）。
+ * 发送文件：mode 决定请求体编码，method / contentType 由调用方按服务端要求指定。
+ * multipart 默认 POST + 表单；raw 默认 PUT + 文件原始内容。
  * 返回 { ok, status, body, json }，json 仅在响应是 JSON 时有值。
  */
-export async function sendFile({ file, url, mode, fieldName, formFields, headers, timeoutMs }) {
+export async function sendFile({
+  file,
+  url,
+  mode,
+  method,
+  contentType,
+  fieldName,
+  formFields,
+  headers,
+  timeoutMs,
+}) {
   const buffer = await fs.readFile(file.path);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -36,11 +47,11 @@ export async function sendFile({ file, url, mode, fieldName, formFields, headers
   try {
     let response;
 
-    if (mode === 'put') {
+    if (mode === 'raw') {
       response = await fetch(url, {
-        method: 'PUT',
+        method: method ?? 'PUT',
         body: buffer,
-        headers: { 'Content-Type': guessMime(file.path), ...headers },
+        headers: { 'Content-Type': contentType ?? guessMime(file.path), ...headers },
         signal: controller.signal,
       });
     } else {
@@ -50,7 +61,7 @@ export async function sendFile({ file, url, mode, fieldName, formFields, headers
       }
       form.append(fieldName, new Blob([buffer], { type: guessMime(file.path) }), file.name);
       response = await fetch(url, {
-        method: 'POST',
+        method: method ?? 'POST',
         body: form,
         headers,
         signal: controller.signal,

@@ -15,7 +15,7 @@ server.registerTool(
   {
     title: '上传本地文件',
     description:
-      '读取本机文件并上传到指定 HTTP 接口。multipart 模式走表单上传（默认，字段名默认为 file）；put 模式直接把文件内容写入预签名地址。返回接口状态码、响应内容和可选的文件 URL。',
+      '读取本机文件并上传到指定 HTTP 接口。mode 决定请求体编码：multipart 走表单上传（默认，字段名默认为 file），raw 直接发送文件原始内容。请求方法、Content-Type 均由调用方按服务端要求指定。返回接口状态码、响应内容和可选的文件 URL。',
     inputSchema: {
       file_path: z.string().describe('本地文件路径，绝对路径或相对当前工作目录'),
       upload_url: z.string().describe('上传接口地址，仅支持 http/https'),
@@ -25,9 +25,18 @@ server.registerTool(
         .optional()
         .describe('附带的表单字段，例如 { "type": "avatar" }'),
       mode: z
-        .enum(['multipart', 'put'])
+        .enum(['multipart', 'raw'])
         .optional()
-        .describe('multipart：表单上传（默认）；put：直接 PUT 文件内容到预签名地址'),
+        .describe('multipart：表单上传（默认）；raw：发送文件原始内容'),
+      method: z
+        .string()
+        .regex(/^[A-Za-z]+$/)
+        .optional()
+        .describe('HTTP 方法，如 POST、PUT、PATCH；默认 multipart 用 POST，raw 用 PUT'),
+      content_type: z
+        .string()
+        .optional()
+        .describe('raw 模式的 Content-Type，默认按文件扩展名推断；multipart 模式由运行时自动生成，此项被忽略'),
       response_url_path: z
         .string()
         .optional()
@@ -50,6 +59,8 @@ server.registerTool(
         file,
         url,
         mode: args.mode ?? 'multipart',
+        method: args.method ? args.method.toUpperCase() : undefined,
+        contentType: args.content_type,
         fieldName: args.field_name ?? 'file',
         formFields: args.form_fields ?? {},
         headers,
