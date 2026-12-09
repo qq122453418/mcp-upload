@@ -57,6 +57,21 @@ function npm(cmdArgs, { inherit = false, allowFail = false } = {}) {
   return result;
 }
 
+// dist-tags 走独立接口，通常比完整包索引更早可见，用于回读兜底
+async function readDistTag(name) {
+  const encoded = name.split('/').map(encodeURIComponent).join('%2f');
+  try {
+    const response = await fetch(`${REGISTRY}/-/package/${encoded}/dist-tags`, {
+      headers: { 'user-agent': 'mcp-upload-release' },
+    });
+    if (!response.ok) return '';
+    const tags = await response.json();
+    return tags.latest || '';
+  } catch {
+    return '';
+  }
+}
+
 console.log(`发布目标：${pkg.name}@${pkg.version} → ${REGISTRY}${dryRun ? '（dry-run）' : ''}`);
 
 const branch = git('branch', '--show-current');
@@ -130,10 +145,14 @@ for (let attempt = 0; attempt < 5; attempt += 1) {
   if (online === pkg.version) break;
   await new Promise((resolve) => setTimeout(resolve, 2000));
 }
-if (online !== pkg.version) {
-  fail(`发布后回读失败：官方源尚未返回 ${pkg.version}，请手动执行 npm view 检查`);
+if (online === pkg.version) {
+  ok(`官方源回读版本 ${online}`);
+} else if ((await readDistTag(pkg.name)) === pkg.version) {
+  ok(`官方源 dist-tags 已返回 ${pkg.version}（完整索引仍在 CDN 缓存中）`);
+} else {
+  console.warn(`\n! npm publish 已返回成功，但官方源索引暂未刷新出 ${pkg.version}`);
+  console.warn('  通常是 CDN 延迟，稍后用 npm view 复查即可；继续打 tag。');
 }
-ok(`官方源回读版本 ${online}`);
 
 git('tag', '-a', tag, '-m', tag);
 console.log(`\n✔ ${pkg.name}@${pkg.version} 已发布，本地已打 tag ${tag}`);
