@@ -1,0 +1,37 @@
+name: mirror-from-gitee
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-from-gitee
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch from Gitee
+        run: |
+          set -euo pipefail
+          git fetch --force --prune --tags https://gitee.com/coder_home/mcp-upload.git '+refs/heads/*:refs/remotes/gitee/*'
+
+      - name: Push branches to GitHub
+        run: |
+          set -euo pipefail
+          git push --prune --force origin 'refs/remotes/gitee/*:refs/heads/*'
+
+      - name: Push tags to GitHub
+        run: |
+          set -euo pipefail
+          git push --force origin 'refs/tags/*:refs/tags/*'
