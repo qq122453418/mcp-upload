@@ -8,7 +8,22 @@ import { pickValue, sendFile } from './uploader.js';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-const server = new McpServer({ name: 'mcp-upload', version });
+const instructions = `mcp-upload 把本机文件上传到 HTTP 接口，解决 AI 读不到本地磁盘的问题。
+
+推荐流程：
+1. 首次使用或不确定限制时，先调 upload_info，确认允许目录、主机白名单、大小与超时。
+2. 需要先判断可行性时调 check_upload，它不产生上传，按返回的 next_step 决定下一步。
+3. 调 upload_file 执行上传，按服务端接口要求选参数：
+   - 表单上传（类似浏览器提交）：mode=multipart（默认），method 默认 POST，field_name 为表单字段名（默认 file），附加字段放 form_fields。
+   - 预签名地址或原始内容直传：mode=raw，method 默认 PUT；content_type 不填时按扩展名推断。
+   - 固定鉴权头放环境变量 UPLOAD_HEADERS；单次临时头用 headers 参数。
+4. 响应是 JSON 且需要文件地址时，传 response_url_path（如 data.url），返回结果里的 url 即为提取值。
+
+upload_file 返回 JSON：ok、status、file、size、url（传了 response_url_path 才有）、response。ok=false 时不要用相同参数重试，先看 response 或错误信息修正。
+
+白名单：路径或主机越界时不会静默放行。客户端支持确认框会询问用户；不支持时先向用户说明原因并征得同意，再以 allow_outside_whitelist=true 重试，不要自行放行。`;
+
+const server = new McpServer({ name: 'mcp-upload', version }, { instructions });
 
 /** 收集检查结果中的错误信息与可授权项；只有全部问题都可授权时才值得询问用户。 */
 function collectChecks(fileCheck, urlCheck) {
@@ -56,7 +71,7 @@ server.registerTool(
   {
     title: '上传预检',
     description:
-      '上传前检查文件与目标地址是否符合白名单和各项限制，不会产生任何上传动作。返回是否可直接上传、具体原因、是否需要用户授权，以及当前客户端是否支持弹窗确认。',
+      '上传前预检：检查文件与目标地址是否符合白名单和各项限制，不产生任何上传动作。路径或域名不确定、或首次对接某接口时先调用它。返回 uploadable（能否直接传）、needs_user_confirmation、confirmation_dialog_supported（客户端是否支持弹窗）、issues（具体原因）与 next_step（下一步怎么做），按 next_step 执行即可。',
     inputSchema: {
       file_path: z.string().describe('本地文件路径，绝对路径或相对当前工作目录'),
       upload_url: z.string().describe('上传接口地址，仅支持 http/https'),
@@ -103,7 +118,7 @@ server.registerTool(
   {
     title: '上传本地文件',
     description:
-      '读取本机文件并上传到指定 HTTP 接口。mode 决定请求体编码：multipart 走表单上传（默认，字段名默认为 file），raw 直接发送文件原始内容。请求方法、Content-Type 均由调用方按服务端要求指定。超出白名单时会请求用户确认；返回接口状态码、响应内容和可选的文件 URL。',
+      '读取本机文件并上传到指定 HTTP 接口。mode 决定请求体：multipart 表单上传（默认，字段名 field_name 默认 file，附带字段放 form_fields），raw 直接发送文件原始内容。method 与 content_type 按服务端要求指定，例如普通表单接口用 mode=multipart + method=POST；预签名地址或要求二进制的接口用 mode=raw + method=PUT/POST。返回 JSON：ok、status、file、size、url（传了 response_url_path 时）、response；ok=false 时看 response 中的接口报错，不要原样重试。',
     inputSchema: {
       file_path: z.string().describe('本地文件路径，绝对路径或相对当前工作目录'),
       upload_url: z.string().describe('上传接口地址，仅支持 http/https'),
@@ -224,7 +239,8 @@ server.registerTool(
   'upload_info',
   {
     title: '查看上传配置',
-    description: '返回当前生效的允许目录、主机白名单、大小与超时限制（不返回请求头取值）。',
+    description:
+      '查看当前生效的允许目录、主机白名单、大小与超时限制（不返回请求头取值）。首次使用、或遇到「路径/主机被拒」时先调用，用于确认限制范围。',
     inputSchema: {},
   },
   async () => ({

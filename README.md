@@ -19,25 +19,14 @@ AI 客户端与服务端都读不到你本机的磁盘，也没法自己发 mult
 
 ## 快速开始
 
-```bash
-npm install
-node src/index.js
-```
-
-推荐全局安装后直接用命令启动：
-
-```bash
-npm install -g @fuwang/mcp-upload
-mcp-upload
-```
-
-在 MCP 客户端里登记为一个 stdio server（以 Claude Desktop 为例）：
+推荐零安装：不用预装，客户端启动时由 `npx` 自动下载并运行。
 
 ```json
 {
   "mcpServers": {
     "upload": {
-      "command": "mcp-upload",
+      "command": "npx",
+      "args": ["-y", "@fuwang/mcp-upload"],
       "env": {
         "UPLOAD_ALLOWED_DIRS": "C:\\Users\\me\\Pictures",
         "UPLOAD_ALLOWED_HOSTS": "geo-news.local,cdn.example.com",
@@ -46,6 +35,22 @@ mcp-upload
     }
   }
 }
+```
+
+也可以全局安装后用命令启动：
+
+```bash
+npm install -g @fuwang/mcp-upload
+mcp-upload
+```
+
+此时配置里的 `"command": "npx", "args": ["-y", "@fuwang/mcp-upload"]` 换成 `"command": "mcp-upload"`。
+
+本地跑源码：
+
+```bash
+npm install
+node src/index.js
 ```
 
 完整安装与配置见 [docs/installation.md](docs/installation.md)。
